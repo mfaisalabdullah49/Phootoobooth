@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muhammad Paisal Abdullah Photobooth</title>
+
+    <style>
+      /* ================== AESTHETIC PASTEL BACKGROUND ================== */
+      body {
+        background: linear-gradient(120deg, #fde2e4, #fadadd, #e2d7ff, #fff1cc);
+        background-size: 300% 300%;
+        animation: pastelFlow 14s ease-in-out infinite;
+        color: #4a2c2c;
+        font-family: "Georgia", serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      @keyframes pastelFlow {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Grain lembut */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23grain)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        animation: grainSoft 8s ease-in-out infinite;
+        z-index: 0;
+      }
+
+      @keyframes grainSoft {
+        0% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(-1px, 1px);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+
+      body > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      /* ================== UI ================== */
+      h1 {
+        font-weight: bold;
+        font-size: 2rem;
+        margin-bottom: 10px;
+        user-select: none;
+        animation: fadeInDown 1s ease-out;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      #camera-preview {
+        border: 4px solid #ffffff;
+        border-radius: 15px;
+        width: min(320px, 90vw);
+        height: min(240px, 67.5vw);
+        max-width: 320px;
+        max-height: 240px;
+        background: black;
+        object-fit: cover;
+        box-shadow: 0 0 30px rgba(255, 200, 200, 0.7);
+        animation: fadeInUp 1.5s ease-out 0.5s both;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .controls {
+        margin-top: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      button,
+      input[type="number"] {
+        padding: 8px 15px;
+        border-radius: 8px;
+        border: none;
+        background-color: #f6b1b1;
+        color: #4a2c2c;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      button.active,
+      button:hover {
+        background-color: #f29ca3;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 120, 120, 0.4);
+      }
+
+      .timer-group input {
+        width: 50px;
+        text-align: center;
+      }
+
+      .countdown {
+        font-size: 3rem;
+        font-weight: bold;
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: rgba(255, 255, 255, 0.6);
+        color: #4a2c2c;
+        padding: 10px 20px;
+        border-radius: 12px;
+        display: none;
+      }
+
+      #result-photos {
+        margin-top: 20px;
+        display: grid;
+        gap: 10px;
+      }
+
+      #result-photos.three {
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 90vw), 1fr));
+      }
+      #result-photos.four {
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 45vw), 1fr));
+      }
+      #result-photos.six {
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 30vw), 1fr));
+      }
+
+      .result-photo {
+        width: min(320px, 90vw);
+        height: min(240px, 67.5vw);
+        max-width: 320px;
+        max-height: 240px;
+        border-radius: 15px;
+        object-fit: cover;
+        border: 5px solid #fff;
+        box-shadow: 0 0 20px rgba(255, 180, 180, 0.5);
+        animation: zoomIn 0.5s ease-out both;
+      }
+
+      @keyframes zoomIn {
+        from {
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      footer {
+        margin-top: 40px;
+        font-size: 0.9rem;
+        color: #8a6a6a;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 10px;
+        }
+        h1 {
+          font-size: 1.5rem;
+        }
+        .controls {
+          gap: 5px;
+        }
+        button,
+        input[type="number"] {
+          padding: 6px 10px;
+          font-size: 0.9rem;
+        }
+        #nameInput {
+          padding: 6px 10px;
+          font-size: 0.9rem;
+        }
+        .countdown {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>🌸 Muhammad Paisal Abdullah Photobooth 🌸</h1>
+
+    <video id="camera-preview" autoplay muted playsinline></video>
+    <div class="countdown" id="countdown">3</div>
+
+    <div class="controls">
+      <div>
+        <button data-count="3">3 Foto</button>
+        <button data-count="4" class="active">4 Foto</button>
+        <button data-count="6">6 Foto</button>
+      </div>
+
+      <div>
+        <button data-filter="none" class="active">Normal</button>
+        <button data-filter="sepia(40%)">Pastel Warm</button>
+        <button data-filter="brightness(110%) saturate(120%)">Soft Glow</button>
+        <button data-filter="grayscale(100%)">B&W</button>
+      </div>
+
+      <div class="timer-group">
+        <input type="number" id="timerInput" min="0" max="10" value="3" /> detik
+      </div>
+
+      <div>
+        <input
+          type="text"
+          id="nameInput"
+          placeholder="Nama Photobooth"
+          value="Muhammad Paisal Abdullah Photobooth"
+          style="
+            width: 100%;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            background-color: #f6b1b1;
+            color: #4a2c2c;
+            font-weight: 600;
+          "
+        />
+      </div>
+
+      <button id="switchCameraBtn">🔄 Switch Camera</button>
+
+      <button id="takePhotoBtn" style="width: 100%">📸 Ambil Foto</button>
+    </div>
+
+    <div id="result-photos" class="four"></div>
+
+    <footer>Created with 🌸 pastel vibes</footer>
+
+    <script>
+      const video = document.getElementById("camera-preview");
+      const countdown = document.getElementById("countdown");
+      const takeBtn = document.getElementById("takePhotoBtn");
+      const timerInput = document.getElementById("timerInput");
+      const result = document.getElementById("result-photos");
+      const nameInput = document.getElementById("nameInput");
+      const h1 = document.querySelector("h1");
+
+      let photoCount = 4;
+      let filter = "none";
+      let currentFacingMode = "user";
+
+      function updateName() {
+        const name = nameInput.value;
+        h1.textContent = "🌸 " + name + " 🌸";
+        document.title = name;
+      }
+
+      nameInput.addEventListener("input", updateName);
+      updateName(); // Initial update
+
+      async function startCamera() {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: currentFacingMode },
+          });
+          video.srcObject = stream;
+          // Flip video horizontally for front camera to show as not mirrored
+          if (currentFacingMode === "user") {
+            video.style.transform = "scaleX(-1)";
+          } else {
+            video.style.transform = "none";
+          }
+        } catch (err) {
+          console.error("Error accessing camera:", err);
+        }
+      }
+
+      function switchCamera() {
+        currentFacingMode =
+          currentFacingMode === "user" ? "environment" : "user";
+        startCamera();
+      }
+
+      switchCameraBtn.addEventListener("click", switchCamera);
+
+      startCamera(); // Initial camera start
+
+      document.querySelectorAll("[data-count]").forEach((btn) => {
+        btn.onclick = () => {
+          document
+            .querySelectorAll("[data-count]")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          photoCount = +btn.dataset.count;
+          result.className =
+            btn.dataset.count == 3
+              ? "three"
+              : btn.dataset.count == 6
+                ? "six"
+                : "four";
+          result.innerHTML = "";
+        };
+      });
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.onclick = () => {
+          document
+            .querySelectorAll("[data-filter]")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          filter = btn.dataset.filter;
+          video.style.filter = filter;
+        };
+      });
+
+      async function takePhoto() {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.filter = filter;
+        // Flip canvas horizontally for front camera to capture non-mirrored photo
+        if (currentFacingMode === "user") {
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, -canvas.width, 0);
+        } else {
+          ctx.drawImage(video, 0, 0);
+        }
+        return canvas.toDataURL();
+      }
+
+      async function start() {
+        result.innerHTML = "";
+        takeBtn.disabled = true;
+        for (let i = 0; i < photoCount; i++) {
+          for (let t = timerInput.value; t > 0; t--) {
+            countdown.textContent = t;
+            countdown.style.display = "block";
+            await new Promise((r) => setTimeout(r, 1000));
+          }
+          countdown.style.display = "none";
+          const img = document.createElement("img");
+          img.src = await takePhoto();
+          img.className = "result-photo";
+          img.style.filter = filter;
+          result.appendChild(img);
+        }
+        takeBtn.disabled = false;
+      }
+
+      takeBtn.onclick = start;
+    </script>
+  </body>
+</html>
